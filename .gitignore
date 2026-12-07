@@ -1,0 +1,28 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Gradle / Kotlin build state
+.kotlin/
+build/
+
+# Build outputs
+*.apk
+*.aab
+
+# Root-level debug artifacts from on-device investigation
+# (dumpsys / uiautomator / audio_flinger captures and screenshots)
+/*.txt
+/*.png
+/*.zip
+/*.xml
+
+# Local tooling
+.claude/

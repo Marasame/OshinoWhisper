@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">耳语小忍</string>
+    <string name="notification_channel_alarm">闹钟响铃</string>
+    <string name="notification_channel_service">常驻服务</string>
+</resources>

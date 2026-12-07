@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ===== Alarm core permissions ===== -->
+    <!-- USE_EXACT_ALARM: normal permission, auto-granted for alarm-clock apps (API 33+). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- SCHEDULE_EXACT_ALARM: the user-controllable half of the pair. OEM ROMs (MagicOS,
+         HyperOS, OriginOS) draw the per-app "闹钟和提醒 / Alarms & reminders" switch from the
+         SCHEDULE_EXACT_ALARM app-op, NOT from USE_EXACT_ALARM. With only USE_EXACT_ALARM the
+         app still gets exact alarms (exactAllowReason=policy_permission), but the switch is
+         rendered disabled+off and the user cannot grant it — on Honor MagicOS it cannot be
+         turned on at all. Declaring both makes the switch usable; USE_EXACT_ALARM keeps exact
+         alarms granted even if the user leaves the switch off, so this is a strict gain. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Notifications (API 33+ runtime). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Foreground service to ring the bell. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Full-screen intent to wake the lock screen. Android 14+ gates this behind the
+         USE_FULL_SCREEN_INTENT app-op: a sideloaded build starts at "default", the system
+         then rejects the FSI (dumpsys shows a rejectTime at ring time) and the ringing page
+         never appears while the screen is off. AlarmReadinessChecker detects it and routes
+         the user to Settings — Play-distributed alarm apps are allowlisted automatically. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Reschedule after reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Aggressive keep-alive for domestic channels: direct battery-optimization exemption. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Persistent guardian foreground service (specialUse). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Feature: steal a multipoint BT headset back from another device (SCO nudge). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <application
+        android:name=".KaoyanBellApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher_v2"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KaoyanBell">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Full-screen ringing activity: wake + show on lock screen. -->
+        <activity
+            android:name=".feature.ringing.AlarmActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.KaoyanBell.Fullscreen" />
+
+        <!-- mediaPlayback FGS: exempt from 6h FGS timeout, plays the bell. -->
+        <service
+            android:name=".feature.ringing.AlarmRingingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Always-on guardian (domestic keep-alive). Started from the foreground only. -->
+        <service
+            android:name=".core.keepalive.GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="keep_alive_guardian_clock" />
+        </service>
+
+        <!-- Triggered by setAlarmClock() PendingIntent. -->
+        <receiver
+            android:name=".core.scheduling.AlarmReceiver"
+            android:exported="false" />
+
+        <!-- Reschedules alarms after boot/time-zone change. Never starts FGS here (Android 15). -->
+        <receiver
+            android:name=".core.scheduling.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- The user just granted/revoked SCHEDULE_EXACT_ALARM. Without this, an app
+                     that had degraded to setWindow() keeps the inexact alarm until the next
+                     launch or the 30-minute periodic reschedule. -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

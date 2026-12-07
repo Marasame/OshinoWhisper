@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base app theme. Compose (Material 3) owns the in-app UI; this XML theme only
+         configures the window. Platform themes avoid an extra material XML dependency. -->
+    <style name="Theme.KaoyanBell" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Full-screen ringing theme (dark, for lock-screen visibility). -->
+    <style name="Theme.KaoyanBell.Fullscreen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
