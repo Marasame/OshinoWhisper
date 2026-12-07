@@ -141,17 +141,19 @@ app/src/main/java/com/kaoyan/bell/
 └── ui/                BellApp(导航)、theme、components(共享组件)
 ```
 
-## 构建 / 测试 / 装机（本机 Windows 实测命令）
+## 构建 / 测试 / 装机
 
 ```bash
-# JDK：shell 默认没有 JAVA_HOME，必须显式指定（Android Studio 打开会自动配置）
-export JAVA_HOME="$HOME/.jdks/ms-21.0.8"
+# AGP 8.x 需要 JDK 17+；Android Studio 打开会自动配置，
+# 命令行构建时显式指定（Windows 下给 .exe 路径也可）：
+export JAVA_HOME=/path/to/jdk-17
 
 ./gradlew assembleDebug            # 出包 app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease          # 出包 app/build/outputs/apk/release/app-release.apk
 ./gradlew testDebugUnitTest        # 单元测试
 
-# adb 路径
-ADB="C:/Users/27561/AppData/Local/Android/Sdk/platform-tools/adb.exe"
+# adb（Windows 一般在 %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe）
+ADB=adb
 "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk
 "$ADB" shell am start -n com.kaoyan.bell/.MainActivity
 
